@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksPath = System.getenv("KS_PATH")
+def isBundleTask = gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") } || project.hasProperty("ghbNoAbiSplit")
+
+android {
+    namespace 'com.bdtool.bd'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.bdtool.bd'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv('KS_PASS')
+                keyAlias System.getenv('KS_ALIAS')
+                keyPassword System.getenv('KS_KEY_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            
+            if (ksPath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
